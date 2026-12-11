@@ -458,6 +458,18 @@ install_aur_packages() {
         visual-studio-code-bin
 }
 
+configure_yay() {
+    if ! command -v yay > /dev/null 2>&1; then
+        echo "Yay não encontrado. Pulando configuração do yay."
+        return
+    fi
+
+    echo "Configurando diffs do yay..."
+
+    # -Y impede que o yay sem argumentos atualize o sistema
+    yay -Y --diffmenu --answerdiff All --save
+}
+
 # =========================
 # Bluetooth
 # =========================
@@ -710,6 +722,7 @@ main() {
 
     install_yay
     install_aur_packages
+    configure_yay
 
     configure_git_github
     add_disk_fstab
