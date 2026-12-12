@@ -453,7 +453,10 @@ install_aur_packages() {
 
     echo "Instalando pacotes AUR..."
 
-    yay -S --needed --noconfirm \
+    # Sem --noconfirm: o yay exibe os diffs/PKGBUILDs para o usuário aprovar
+    yay -S --needed \
+        claude-desktop \
+        heroic-games-launcher-bin \
         spotifast-bin \
         visual-studio-code-bin
 }
@@ -720,12 +723,12 @@ main() {
     configure_nvm
     install_claude_code_cli
 
-    install_yay
-    install_aur_packages
-    configure_yay
-
     configure_git_github
     add_disk_fstab
+
+    install_yay
+    configure_yay
+    install_aur_packages
 
     echo
     echo "Configuração finalizada."
