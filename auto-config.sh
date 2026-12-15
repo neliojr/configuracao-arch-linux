@@ -133,6 +133,7 @@ install_packages() {
         zsh \
         firejail \
         nvm \
+        rustup \
         steam \
         mangohud \
         openrgb \
@@ -420,23 +421,23 @@ configure_zsh() {
 }
 
 # =========================
-# Yay / AUR
+# Paru / AUR
 # =========================
 
-install_yay() {
-    if command -v yay > /dev/null 2>&1; then
-        echo "Yay já está instalado."
+install_paru() {
+    if command -v paru > /dev/null 2>&1; then
+        echo "Paru já está instalado."
         return
     fi
 
-    echo "Instalando yay..."
+    echo "Instalando paru..."
 
     mkdir -p "$HOME/Downloads"
 
-    local build_dir="$HOME/Downloads/yay"
+    local build_dir="$HOME/Downloads/paru"
 
     rm -rf "$build_dir"
-    git clone https://aur.archlinux.org/yay.git "$build_dir"
+    git clone https://aur.archlinux.org/paru.git "$build_dir"
 
     cd "$build_dir"
     makepkg -si --noconfirm
@@ -446,31 +447,19 @@ install_yay() {
 }
 
 install_aur_packages() {
-    if ! command -v yay > /dev/null 2>&1; then
-        echo "Yay não encontrado. Pulando pacotes AUR."
+    if ! command -v paru > /dev/null 2>&1; then
+        echo "Paru não encontrado. Pulando pacotes AUR."
         return
     fi
 
     echo "Instalando pacotes AUR..."
 
-    # Sem --noconfirm: o yay exibe os diffs/PKGBUILDs para o usuário aprovar
-    yay -S --needed \
+    # Sem --noconfirm: o paru exibe os PKGBUILDs/diffs para o usuário aprovar
+    paru -S --needed \
         claude-desktop \
         heroic-games-launcher-bin \
         spotifast-bin \
         visual-studio-code-bin
-}
-
-configure_yay() {
-    if ! command -v yay > /dev/null 2>&1; then
-        echo "Yay não encontrado. Pulando configuração do yay."
-        return
-    fi
-
-    echo "Configurando diffs do yay..."
-
-    # -Y impede que o yay sem argumentos atualize o sistema
-    yay -Y --diffmenu --answerdiff All --save
 }
 
 # =========================
@@ -590,6 +579,16 @@ configure_nvm() {
     nvm use node
 
     echo "NVM e Node.js configurados."
+}
+
+# =========================
+# Rustup
+# =========================
+
+configure_rustup() {
+    echo "Configurando rustup..."
+
+    rustup default stable
 }
 
 # =========================
@@ -721,13 +720,13 @@ main() {
 
     configure_zsh
     configure_nvm
+    configure_rustup
     install_claude_code_cli
 
     configure_git_github
     add_disk_fstab
 
-    install_yay
-    configure_yay
+    install_paru
     install_aur_packages
 
     echo
