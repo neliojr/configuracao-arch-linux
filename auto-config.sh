@@ -12,6 +12,24 @@
 # Utilitários
 # =========================
 
+# Registra data e hora da primeira execução (para saber quando o sistema foi
+# configurado). Se o arquivo já existe, não faz nada. Para consultar:
+#   cat ~/.config/configuracao-arch-linux/data-instalacao
+register_install_date() {
+    local dir="$HOME/.config/configuracao-arch-linux"
+    local file="$dir/data-instalacao"
+
+    if [[ -f "$file" ]]; then
+        echo "Instalação já registrada em: $(cat "$file")"
+        return
+    fi
+
+    mkdir -p "$dir"
+    date '+%d/%m/%Y %H:%M:%S' > "$file"
+
+    echo "Data da instalação registrada: $(cat "$file")"
+}
+
 ask_yes_no() {
     local prompt="$1"
     local default="${2:-S}"
@@ -647,6 +665,27 @@ swap
 EOF
 }
 
+# Faz todos os jogos da Steam iniciarem com o MangoHud.
+# A Steam ainda não foi aberta, então o atalho local não existe: copia o
+# steam.desktop do sistema para ~/.local/share/applications (que tem prioridade)
+# e adiciona MANGOHUD=1 nas linhas Exec.
+configure_steam_mangohud() {
+    local system_desktop="/usr/share/applications/steam.desktop"
+    local user_desktop="$HOME/.local/share/applications/steam.desktop"
+
+    if [[ ! -f "$system_desktop" ]]; then
+        echo "steam.desktop não encontrado. Pulando MangoHud na Steam."
+        return
+    fi
+
+    echo "Configurando MangoHud na Steam..."
+
+    mkdir -p "$HOME/.local/share/applications"
+    cp "$system_desktop" "$user_desktop"
+
+    sed -i 's|^Exec=|Exec=env MANGOHUD=1 |' "$user_desktop"
+}
+
 # =========================
 # Flatpak
 # =========================
@@ -699,6 +738,8 @@ main() {
     check_not_root
     check_sudo
 
+    register_install_date
+
     configure_pacman
     enable_multilib
     update_system
@@ -710,6 +751,7 @@ main() {
     configure_docker
     configure_flatpak
     customize_mangohud
+    configure_steam_mangohud
     prism_launcher_instances_sync
 
     configure_printer
