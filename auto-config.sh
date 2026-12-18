@@ -190,6 +190,13 @@ install_packages() {
         proton-vpn-gtk-app \
         kdeconnect \
         libreoffice-still-pt-br
+
+    # O zed depende de nodejs>=18 e npm, mas eles vêm do nvm. O --assume-installed
+    # com versão faz o pacman considerar as dependências satisfeitas.
+    sudo pacman -S --needed --noconfirm \
+        --assume-installed nodejs=99 \
+        --assume-installed npm=99 \
+        zed
 }
 
 install_zen_browser() {
@@ -476,8 +483,7 @@ install_aur_packages() {
     paru -S --needed \
         claude-desktop \
         heroic-games-launcher-bin \
-        spotifast-bin \
-        visual-studio-code-bin
+        spotifast-bin
 }
 
 # =========================
