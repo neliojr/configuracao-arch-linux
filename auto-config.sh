@@ -294,6 +294,49 @@ configure_ab_download_manager() {
 }
 
 # =========================
+# Zed
+# =========================
+
+configure_zed() {
+    local zed_source="$HOME/Documentos/Backups/Programas/Zed/settings.json"
+    local zed_destination="$HOME/.config/zed/settings.json"
+
+    if [[ ! -f "$zed_source" ]]; then
+        echo "Arquivo de configuração do Zed não encontrado em:"
+        echo "$zed_source"
+        echo "Configuração do Zed ignorada."
+        return
+    fi
+
+    echo "Configurando o Zed..."
+
+    mkdir -p "$(dirname "$zed_destination")"
+
+    # Não altera nada se o destino já for um link para a origem correta.
+    if [[ -L "$zed_destination" ]]; then
+        if [[ "$(readlink -f -- "$zed_destination")" == "$(readlink -f -- "$zed_source")" ]]; then
+            echo "O link de configuração do Zed já está configurado corretamente."
+            return
+        fi
+    fi
+
+    # Preserva qualquer arquivo, pasta ou link incorreto existente no destino.
+    if [[ -e "$zed_destination" || -L "$zed_destination" ]]; then
+        local backup_path="${zed_destination}.backup-$(date +%Y%m%d-%H%M%S)"
+
+        echo "A configuração atual será preservada em:"
+        echo "$backup_path"
+
+        mv -- "$zed_destination" "$backup_path"
+    fi
+
+    ln -s -- "$zed_source" "$zed_destination"
+
+    echo "Link simbólico criado:"
+    echo "$zed_destination -> $zed_source"
+}
+
+# =========================
 # OpenRGB
 # =========================
 
@@ -765,6 +808,7 @@ main() {
     install_ab_download_manager
     configure_ab_download_manager
     configure_openrgb
+    configure_zed
 
     configure_zsh
     configure_nvm
